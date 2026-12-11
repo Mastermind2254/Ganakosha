@@ -74,6 +74,38 @@ The CSV extraction is produced from the Cologne MW digital data. The importer gr
 
 The automatic conversion is a practical first pass, not a critical edition. Some root forms have no written vowel, and source data may include variants or subentries. The five entries for which the current analyzer detects zero syllables are still retained in the data and fall into Misc. Review and improve the analyzer separately rather than silently deleting source entries.
 
+
+## Hindi WordNet integration
+
+The app now loads the Hindi WordNet lexical data from `data/hindi-wordnet.json` alongside the existing Sanskrit corpus. The source file is the synset-based JSON conversion of the Hindi WordNet database supplied in the IIT Bombay download archive. At startup, the browser builds one searchable entry per unique Hindi headword and retains all senses for that word. This avoids duplicating full definitions and synonym lists for every occurrence of a word in multiple synsets.
+
+Hindi entries expose definitions, part of speech, synonyms, usage examples, and synset IDs in the Details panel. Search indexes the headword, all available senses, definitions, examples, and synonyms. Exact headword matches are shown in the dedicated area immediately below the search bar; the existing broader substring results remain below.
+
+### Hindi WordNet attribution and licensing
+
+- Lexical resource: **Hindi WordNet**, Centre for Indian Language Technology (CFILT), Department of Computer Science and Engineering, IIT Bombay.
+- Official project page: <https://www.cfilt.iitb.ac.in/wordnet/webhwn/>
+- Official project page states that the **Hindi WordNet API is GNU GPL v3.0 and the lexicon is GNU FDL**. These are separate components and licenses. This project imports the lexical data, not the Java API, so the data is identified as GNU FDL and is not relicensed as GPL.
+- GNU FDL 1.3: <https://www.gnu.org/licenses/fdl-1.3.html>
+- The downloaded archive's own `Readme.txt` identifies its contents as Hindi WordNet 1.4, even though the archive filename is `HindiWN_1_5.zip`. The exact release label should therefore not be inferred from the archive filename.
+- The official IIT Bombay page directs commercial users to contact the project. Obtain written clarification from IIT Bombay before any commercial use or monetization.
+
+The Hindi WordNet source data is modified by conversion from the source text format into UTF-8 JSON and by integration into the GanaKosha search model. Preserve attribution and comply with all GNU FDL requirements for redistribution of the modified data, including the required license copy and modification notices. **Before making the repository/public deployment available with the bundled Hindi data, add the complete GNU FDL text and verify the applicable FDL requirements for this specific database.** The license of GanaKosha's own code does not override the source-data license.
+
+### Hindi prosody limitation
+
+Hindi words currently pass through the existing GanaKosha syllable/mātrā analysis engine so the interface and filters are shared. However, the current analyzer does not model Hindi schwa deletion or all pronunciation-dependent exceptions. Hindi gana and mātrā results are therefore experimental and must not be presented as linguistically verified. Dictionary meanings and synonym data are separate from these automatic prosody estimates.
+
+### Rebuilding the Hindi WordNet JSON
+
+The source conversion utility is `scripts/convert_hindi_wordnet.py`. Given the original IIT Bombay download archive:
+
+```powershell
+python scripts/convert_hindi_wordnet.py path\to\HindiWN_1_5.zip --output data/hindi-wordnet.json
+```
+
+The app builds its unique-word index from the synsets at runtime. Do not expand the synset data into one JSON object per word-sense: that duplicates the same definitions and synonym lists many times and produces a much larger file.
+
 ## Gana mapping
 
 GanaKosha display notation (custom): **| = laghu (L)** and **ऽ = guru/deergh (G)**. Note that ऽ is traditionally the avagraha sign; it is used here only because this project requested it as a visual marker for guru. In scholarly exports, retain the underlying `L`/`G` bits so the custom display symbols are not mistaken for standard notation.
